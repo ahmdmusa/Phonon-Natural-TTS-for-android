@@ -77,4 +77,8 @@
     <string name="screen_title">محرك الكلام</string>
     <string name="choose_voice_section">اختيار الصوت</string>
     <string name="voice_current_one">الصوت الحالي في %1$s: %2$s</string>
+    <string name="metrics">قياس الاستجابة</string>
+    <string name="metrics_none">لا توجد قياسات بعد. شغّل قارئ الشاشة قليلاً ثم عد إلى هنا.</string>
+    <string name="metrics_copy">نسخ القياسات</string>
+    <string name="metrics_copied">تم نسخ القياسات.</string>
 </resources>

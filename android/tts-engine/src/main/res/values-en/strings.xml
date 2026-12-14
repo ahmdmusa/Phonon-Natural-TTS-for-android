@@ -77,4 +77,8 @@
     <string name="screen_title">Speech engine</string>
     <string name="choose_voice_section">Choose the voice</string>
     <string name="voice_current_one">Current %1$s voice: %2$s</string>
+    <string name="metrics">Timing</string>
+    <string name="metrics_none">No measurements yet. Use a screen reader for a moment, then come back.</string>
+    <string name="metrics_copy">Copy the timings</string>
+    <string name="metrics_copied">Timings copied.</string>
 </resources>

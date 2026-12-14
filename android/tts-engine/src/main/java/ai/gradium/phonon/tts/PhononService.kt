@@ -99,6 +99,7 @@ class PhononService : TextToSpeechService() {
         val wanted = (request.speechRate.takeIf { it > 0 } ?: 100) / 100f
         val rate = (wanted * Models.prefs(this).getFloat("rate", 1f)).coerceIn(0.25f, 4f)
         val stretch = if (abs(rate - 1f) > 0.02f) Stretch(rate) else null
+        val started = System.currentTimeMillis()
         val max = callback.maxBufferSize
         val volume = Models.prefs(this).getFloat("volume", 1f).coerceIn(0f, 1f)
         val runs = Splitter.runs(text)
@@ -110,6 +111,33 @@ class PhononService : TextToSpeechService() {
                 for (run in runs) if (run.lang != other) Models.acquire(this, run.lang)
             }
         }
+        // A repeat of a short utterance is served from memory: a screen reader says the same
+        // label, heading and error many times, and that should cost nothing.
+        val key = if (text.length <= CACHE_CHARS) "${request.voiceName}|$rate|$text" else null
+        if (key != null) {
+            val cached = ClipCache.get(key)
+            if (cached != null) {
+                val bytes = ByteArray(cached.size * 2)
+                for (i in cached.indices) {
+                    val v = cached[i].toInt()
+                    bytes[2 * i] = (v and 0xFF).toByte()
+                    bytes[2 * i + 1] = ((v shr 8) and 0xFF).toByte()
+                }
+                var at = 0
+                while (at < bytes.size) {
+                    if (stopped) return
+                    val n = minOf(max, bytes.size - at)
+                    if (callback.audioAvailable(bytes, at, n) != TextToSpeech.SUCCESS) return
+                    at += n
+                }
+                callback.done()
+                Metrics.record(System.currentTimeMillis() - started, text.length, true)
+                return
+            }
+        }
+        val collected = if (key != null) ArrayList<Short>() else null
+        var firstAt = 0L
+
         var spoken = 0
         var failure = TextToSpeech.ERROR_SYNTHESIS
         try {
@@ -129,6 +157,12 @@ class PhononService : TextToSpeechService() {
                     val emit: (FloatArray) -> Boolean = { pcm ->
                         val out = if (stretch != null) stretch.process(pcm) else pcm
                         if (volume < 1f) for (i in out.indices) out[i] = out[i] * volume
+                        if (firstAt == 0L && out.isNotEmpty()) firstAt = System.currentTimeMillis()
+                        if (collected != null) {
+                            for (v in out) {
+                                collected.add((v.coerceIn(-1f, 1f) * 32767f).roundToInt().toShort())
+                            }
+                        }
                         ok = send(callback, out, max) && ok
                         ok
                     }
@@ -148,7 +182,11 @@ class PhononService : TextToSpeechService() {
                 fail(callback, failure)
                 return
             }
+            if (key != null && collected != null && collected.isNotEmpty()) {
+                ClipCache.put(key, ShortArray(collected.size) { collected[it] })
+            }
             callback.done()
+            if (firstAt != 0L) Metrics.record(firstAt - started, text.length, false)
         } catch (e: Exception) {
             Log.e(TAG, "synthesis failed", e)
             fail(callback, TextToSpeech.ERROR_SYNTHESIS)
@@ -221,6 +259,9 @@ class PhononService : TextToSpeechService() {
          * system reclaims the memory anyway when the app is not in use.
          */
         const val IDLE_MS = 600_000L
+
+        /** Longest text kept in the clip cache. Short strings are what a screen reader repeats. */
+        const val CACHE_CHARS = 160
 
         /** Floats in [-1, 1] to little-endian 16-bit PCM. */
         fun pcm16(pcm: FloatArray): ByteArray {

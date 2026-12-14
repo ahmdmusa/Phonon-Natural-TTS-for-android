@@ -1,6 +1,9 @@
 package ai.gradium.phonon.tts
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
@@ -38,6 +41,7 @@ class SettingsActivity : ArabicActivity() {
     private lateinit var speedValue: TextView
     private lateinit var speedDown: Button
     private lateinit var speedUp: Button
+    private lateinit var metricsNote: TextView
     private lateinit var downloadAll: Button
     private lateinit var downloadNote: TextView
     private lateinit var test: Button
@@ -162,7 +166,16 @@ class SettingsActivity : ArabicActivity() {
         }
         column.addView(threadRow, MATCH_PARENT, WRAP_CONTENT)
 
-        // 6. Licence, at the bottom, as the licence requires.
+        // 6. How fast it answers on this phone, and a way to send the numbers on.
+        column.addView(heading(getString(R.string.metrics), 20f, pad))
+        metricsNote = TextView(this).apply {
+            textSize = 15f
+            gravity = Gravity.START or Gravity.FILL_HORIZONTAL
+        }
+        column.addView(metricsNote, MATCH_PARENT, WRAP_CONTENT)
+        column.addView(button(getString(R.string.metrics_copy)) { copyMetrics() }, MATCH_PARENT, WRAP_CONTENT)
+
+        // 7. Licence, at the bottom, as the licence requires.
         column.addView(button(getString(R.string.all_settings)) {
             startActivity(Intent(this, AdvancedSettingsActivity::class.java))
         }, MATCH_PARENT, WRAP_CONTENT)
@@ -250,6 +263,7 @@ class SettingsActivity : ArabicActivity() {
         speedDown.isEnabled = rate > MIN_RATE
         speedUp.isEnabled = rate < MAX_RATE
         status.text = describe()
+        metricsNote.text = if (Metrics.count() == 0) getString(R.string.metrics_none) else Metrics.summary()
     }
 
     /**
@@ -387,6 +401,14 @@ class SettingsActivity : ArabicActivity() {
         speedDown.isEnabled = rate > MIN_RATE
         speedUp.isEnabled = rate < MAX_RATE
         announce(getString(R.string.speed_set, speedText()))
+    }
+
+    /** Puts the measurements on the clipboard, so they can be pasted into a message. */
+    private fun copyMetrics() {
+        val text = if (Metrics.count() == 0) getString(R.string.metrics_none) else Metrics.summary()
+        val clip = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clip.setPrimaryClip(ClipData.newPlainText(getString(R.string.metrics), text))
+        announce(getString(R.string.metrics_copied))
     }
 
     private fun speedText(): String = String.format(Locale.US, "%.2f", rate)
