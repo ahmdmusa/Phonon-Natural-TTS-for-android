@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The icon's ground: deep teal, so the white bars carry at small sizes. -->
+    <color name="icon_background">#0E3B43</color>
+</resources>

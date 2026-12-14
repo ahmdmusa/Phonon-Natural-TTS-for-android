@@ -1,0 +1,118 @@
+{
+  "models": [
+    {
+      "code": "ar",
+      "folder": "ar",
+      "label": "Arabic",
+      "defaultVoice": "Asma",
+      "voices": [
+        {
+          "name": "Asma",
+          "label": "Asma, female",
+          "labelAr": "أسماء، أنثى",
+          "file": {
+            "name": "Asma.safetensors",
+            "url": "https://huggingface.co/gradium/phonon-voices/resolve/main/voices/RX79B6PN2qWr6sGA.safetensors",
+            "bytes": 256136,
+            "sha256": "79dc9413db6aa977d0afb20a836f6ac411a200432372a8296f36de9f8d6c60b3"
+          }
+        },
+        {
+          "name": "Ammar",
+          "label": "Ammar, male",
+          "labelAr": "عمار، ذكر",
+          "file": {
+            "name": "Ammar.safetensors",
+            "url": "https://huggingface.co/gradium/phonon-voices/resolve/main/voices/tXOcU3EZ6Iigoooy.safetensors",
+            "bytes": 256136,
+            "sha256": "17dd0f5fb8e877759bb7cdce83eaa6fead38cd3e212e1af8844384026efe74ca"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "config.json",
+          "url": "https://huggingface.co/datasets/ahmedmousa-eng/phonon-40m-ar/resolve/main/config.json",
+          "bytes": 4241,
+          "sha256": "45fde111d1b399b00ff73436b11b00cf0f7a9ee72d3ed5964ee5968eb16ec22c"
+        },
+        {
+          "name": "tokenizer.json",
+          "url": "https://huggingface.co/datasets/ahmedmousa-eng/phonon-40m-ar/resolve/main/tokenizer.json",
+          "bytes": 285221,
+          "sha256": "971bee545fecee3bdd96d542117c1bccab7bb2951684763d40b5beb450732845"
+        },
+        {
+          "name": "model.q4k.gguf",
+          "url": "https://huggingface.co/datasets/ahmedmousa-eng/phonon-40m-ar/resolve/main/model.q4k.gguf",
+          "bytes": 60397792,
+          "sha256": "716f815ae7479454d56f9793f0b1aa19004f8f45cb2f69ce5287e4ec5f71d464"
+        },
+        {
+          "name": "default-voice.safetensors",
+          "url": "https://huggingface.co/datasets/ahmedmousa-eng/phonon-40m-ar/resolve/main/default-voice.safetensors",
+          "bytes": 256136,
+          "sha256": "5e7ab363c3cc115106192eaa89e54e4f4be3a9d2e3f74036d8e7edf8cf50e452"
+        }
+      ],
+      "labelAr": "العربية"
+    },
+    {
+      "code": "en",
+      "folder": "en",
+      "label": "English",
+      "defaultVoice": "Miles",
+      "voices": [
+        {
+          "name": "Miles",
+          "label": "Miles, male",
+          "labelAr": "مايلز، ذكر",
+          "file": {
+            "name": "Miles.safetensors",
+            "url": "https://huggingface.co/gradium/phonon-voices/resolve/main/voices/d9XCyhjo4JhkHF1d.safetensors",
+            "bytes": 256136,
+            "sha256": "eab20e4f159b48cfbc01b1885804e24f681f80e7a64f909182763a4e3361bee8"
+          }
+        },
+        {
+          "name": "Harper",
+          "label": "Harper, female",
+          "labelAr": "هاربر، أنثى",
+          "file": {
+            "name": "Harper.safetensors",
+            "url": "https://huggingface.co/gradium/phonon-voices/resolve/main/voices/4SZHfMpw-p46Ywgs.safetensors",
+            "bytes": 256136,
+            "sha256": "6b3da6e2d796a20c51af892c482bd6509fb88267a221aff83c870843dee2a123"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "config.json",
+          "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/main/config.json",
+          "bytes": 4634,
+          "sha256": "b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85"
+        },
+        {
+          "name": "tokenizer.json",
+          "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/main/tokenizer.json",
+          "bytes": 277967,
+          "sha256": "691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936"
+        },
+        {
+          "name": "model.q4k.gguf",
+          "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/main/model.q4k.gguf",
+          "bytes": 55075168,
+          "sha256": "b89e867e995b45835cbe30564fe360178fb39f1fe457c13e1e559c2e4260e4f3"
+        },
+        {
+          "name": "default-voice.safetensors",
+          "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/main/default-voice.safetensors",
+          "bytes": 256136,
+          "sha256": "dc537478eaadc1a5257fcda2e3501ab81e14c111a5d95a5838f350db2afd0f1a"
+        }
+      ],
+      "labelAr": "الإنجليزية"
+    }
+  ]
+}

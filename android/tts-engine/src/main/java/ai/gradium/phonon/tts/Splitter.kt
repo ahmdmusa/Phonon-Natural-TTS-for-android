@@ -25,6 +25,14 @@ object Splitter {
      */
     private const val FIRST_ARABIC = 32
 
+    /**
+     * The first piece ends at the first word boundary after this many characters, so speech starts
+     * on the first word instead of after a fixed run of them. Everything past the first word is
+     * silence the user sits through.
+     */
+    private const val FIRST_MIN_ARABIC = 6
+    private const val FIRST_MIN_ENGLISH = 8
+
     /** One stretch of text in one language. */
     class Run(val lang: String, val text: String)
 
@@ -101,12 +109,15 @@ object Splitter {
     fun chunks(run: Run): List<String> {
         val out = ArrayList<String>()
         val piece = StringBuilder()
+        val ceiling = if (run.lang == ARABIC) FIRST_ARABIC else FIRST
+        // Only a first clause longer than the ceiling is cut early: short text is spoken whole,
+        // and splitting it would buy nothing and cost another model call.
+        val firstClause = clauses(run.text).firstOrNull().orEmpty()
+        val firstLimit = if (firstClause.length <= ceiling) ceiling else
+            firstWordEnd(firstClause, if (run.lang == ARABIC) FIRST_MIN_ARABIC else FIRST_MIN_ENGLISH, ceiling)
+                .let { if (it > 0) it else ceiling }
         for (clause in clauses(run.text)) {
-            val limit = when {
-                out.isNotEmpty() -> REST
-                run.lang == ARABIC -> FIRST_ARABIC
-                else -> FIRST
-            }
+            val limit = if (out.isNotEmpty()) REST else firstLimit
             if (piece.isNotEmpty() && piece.length + clause.length + 1 > limit) {
                 out += piece.toString().trim()
                 piece.setLength(0)
@@ -122,6 +133,20 @@ object Splitter {
         }
         if (piece.isNotBlank()) out += piece.toString().trim()
         return out.filter { it.isNotBlank() }
+    }
+
+    /**
+     * Where the first piece should end: the first space at or after [min] characters, and never
+     * past [ceiling]. Zero when the text has no such space, so the caller uses [ceiling].
+     */
+    private fun firstWordEnd(text: String, min: Int, ceiling: Int): Int {
+        if (text.length <= min) return text.length
+        var at = min
+        while (at < text.length && at < ceiling) {
+            if (text[at] == ' ') return at
+            at += 1
+        }
+        return 0
     }
 
     /** Sentences and clauses, punctuation kept with the words it follows. */
