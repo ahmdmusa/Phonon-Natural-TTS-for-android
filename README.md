@@ -39,7 +39,8 @@ JDK 17. Android SDK with platform 36 and build tools 36.0.0. Android NDK 28.2.13
 stable with the `aarch64-linux-android` target, and `cargo-ndk`.
 
 ```sh
-rustup target add aarch64-linux-android
+# build.sh adds both targets itself; this is only if you want them early.
+rustup target add aarch64-linux-android x86_64-linux-android
 cargo install cargo-ndk
 
 export ANDROID_NDK_HOME=$HOME/Android/Sdk/ndk/28.2.13676358
