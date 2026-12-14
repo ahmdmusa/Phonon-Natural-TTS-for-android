@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -48,6 +49,7 @@ class AdvancedSettingsActivity : ArabicActivity() {
         val pad = dp(16)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(pad, pad, pad, pad)
         }
         column.addView(heading(getString(R.string.advanced_title), 26f, 0))
@@ -89,8 +91,8 @@ class AdvancedSettingsActivity : ArabicActivity() {
         }
         speedDown = button(getString(R.string.slower)) { changeRate(-STEP) }
         speedUp = button(getString(R.string.faster)) { changeRate(STEP) }
-        speedRow.addView(speedDown, 0, WRAP_CONTENT)
-        speedRow.addView(speedUp, 0, WRAP_CONTENT)
+        speedRow.addView(speedDown, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        speedRow.addView(speedUp, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         column.addView(speedRow, MATCH_PARENT, WRAP_CONTENT)
 
         column.addView(heading(getString(R.string.threads), 22f, dp(8)))
@@ -115,7 +117,7 @@ class AdvancedSettingsActivity : ArabicActivity() {
                     announce(getString(R.string.threads_set, count))
                 }
             }
-            threadRow.addView(option, 0, WRAP_CONTENT)
+            threadRow.addView(option, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         }
         column.addView(threadRow, MATCH_PARENT, WRAP_CONTENT)
 

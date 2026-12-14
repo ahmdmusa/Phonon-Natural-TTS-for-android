@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -54,12 +55,15 @@ class SettingsActivity : ArabicActivity() {
         val pad = dp(16)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(pad, pad, pad, pad)
         }
 
         column.addView(heading(getString(R.string.screen_title), 26f, 0))
         status = TextView(this).apply {
             textSize = 17f
+            gravity = Gravity.START or Gravity.FILL_HORIZONTAL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             setPadding(0, dp(4), 0, pad)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -68,6 +72,7 @@ class SettingsActivity : ArabicActivity() {
         // 1. Is this the engine? One action if not, a confirmation and a test if it is.
         engineNote = TextView(this).apply {
             textSize = 16f
+            gravity = Gravity.START or Gravity.FILL_HORIZONTAL
             setPadding(0, 0, 0, dp(8))
         }
         column.addView(engineNote, MATCH_PARENT, WRAP_CONTENT)
@@ -105,6 +110,7 @@ class SettingsActivity : ArabicActivity() {
         downloadNote = TextView(this).apply {
             text = getString(R.string.download_all_note)
             textSize = 16f
+            gravity = Gravity.START or Gravity.FILL_HORIZONTAL
             setPadding(0, 0, 0, dp(8))
         }
         column.addView(downloadNote, MATCH_PARENT, WRAP_CONTENT)
@@ -124,8 +130,8 @@ class SettingsActivity : ArabicActivity() {
         }
         speedDown = button(getString(R.string.slower)) { changeRate(-STEP) }
         speedUp = button(getString(R.string.faster)) { changeRate(STEP) }
-        speedRow.addView(speedDown, 0, WRAP_CONTENT)
-        speedRow.addView(speedUp, 0, WRAP_CONTENT)
+        speedRow.addView(speedDown, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        speedRow.addView(speedUp, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         column.addView(speedRow, MATCH_PARENT, WRAP_CONTENT)
 
         // 5. Threads, for a phone that is slower on two.
@@ -152,7 +158,7 @@ class SettingsActivity : ArabicActivity() {
                     announce(getString(R.string.threads_set, count))
                 }
             }
-            threadRow.addView(option, 0, WRAP_CONTENT)
+            threadRow.addView(option, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         }
         column.addView(threadRow, MATCH_PARENT, WRAP_CONTENT)
 
@@ -167,11 +173,13 @@ class SettingsActivity : ArabicActivity() {
         column.addView(TextView(this).apply {
             text = getString(R.string.credit_line)
             textSize = 15f
+            gravity = Gravity.START or Gravity.FILL_HORIZONTAL
             setPadding(0, dp(12), 0, 0)
         }, MATCH_PARENT, WRAP_CONTENT)
         column.addView(TextView(this).apply {
             text = getString(R.string.info) + "\n\n" + getString(R.string.licence_line)
             textSize = 14f
+            gravity = Gravity.START or Gravity.FILL_HORIZONTAL
             setPadding(0, pad, 0, 0)
         }, MATCH_PARENT, WRAP_CONTENT)
 
@@ -244,15 +252,17 @@ class SettingsActivity : ArabicActivity() {
         status.text = describe()
     }
 
-    /** Everything a user needs on opening the screen, in the order they need it. */
-    private fun describe(): String {
-        val engine = getString(if (isEngine()) R.string.engine_is_self else R.string.engine_not_self)
-        val voices = Models.specs(this).mapNotNull { spec ->
-            val voice = spec.voices.firstOrNull { it.name == Models.voice(this, spec) } ?: return@mapNotNull null
-            voice.labelAr + " " + spec.labelAr
-        }
-        return getString(R.string.voice_current, voices.joinToString("، ")) + " " + engine
-    }
+    /**
+     * Everything a user needs on opening the screen, in the order they need it.
+     *
+     * One line per language. A single sentence carrying two languages is unreadable in a screen
+     * reader. The engine sentence lives in [engineNote] and is not repeated here.
+     */
+    private fun describe(): String = Models.specs(this).mapNotNull { spec ->
+        val voice = spec.voices.firstOrNull { it.name == Models.voice(this, spec) }
+            ?: return@mapNotNull null
+        getString(R.string.voice_current_one, spec.labelAr, voice.labelAr)
+    }.joinToString("\n")
 
     private fun choose(spec: Spec, voice: VoiceSpec) {
         for (row in rows) if (row.spec.code == spec.code) row.radio.isChecked = row.voice.name == voice.name

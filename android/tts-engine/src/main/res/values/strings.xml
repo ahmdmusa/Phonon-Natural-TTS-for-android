@@ -76,4 +76,5 @@
     <string name="quieter">أهدأ</string>
     <string name="screen_title">محرك الكلام</string>
     <string name="choose_voice_section">اختيار الصوت</string>
+    <string name="voice_current_one">الصوت الحالي في %1$s: %2$s</string>
 </resources>
