@@ -166,7 +166,11 @@ class PhononService : TextToSpeechService() {
                         ok = send(callback, out, max) && ok
                         ok
                     }
-                    for (chunk in Splitter.chunks(run)) {
+                    // A short run goes to the model in one call: the audio still streams out as
+                    // it is generated, and each extra call costs a fixed start-up that a screen
+                    // reader pays on every label it reads.
+                    val pieces = if (run.text.length <= FAST_CHARS) listOf(run.text) else Splitter.chunks(run)
+                    for (chunk in pieces) {
                         if (stopped) break
                         model.tts.speak(chunk, emit)
                         spoken++
@@ -262,6 +266,13 @@ class PhononService : TextToSpeechService() {
 
         /** Longest text kept in the clip cache. Short strings are what a screen reader repeats. */
         const val CACHE_CHARS = 160
+
+        /**
+         * A run no longer than this is synthesised in one model call instead of in clauses. The
+         * audio streams out during the call, so first audio is not delayed, and the fixed cost of
+         * a call is paid once instead of once per clause.
+         */
+        const val FAST_CHARS = 220
 
         /** Floats in [-1, 1] to little-endian 16-bit PCM. */
         fun pcm16(pcm: FloatArray): ByteArray {
