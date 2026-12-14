@@ -1,0 +1,62 @@
++ export RUSTUP_HOME=/home/sandbox/tc/rustup CARGO_HOME=/home/sandbox/tc/cargo PATH=/home/sandbox/tc/cargo/bin:/opt/instinct/workspace-bin:/opt/instinct/workspace-bin:/usr/local/go/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/opt/instinct/media/bin:/usr/bin:/sbin:/bin:/opt/instinct/compat-bin
++ RUSTUP_HOME=/home/sandbox/tc/rustup
++ CARGO_HOME=/home/sandbox/tc/cargo
++ PATH=/home/sandbox/tc/cargo/bin:/opt/instinct/workspace-bin:/opt/instinct/workspace-bin:/usr/local/go/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/opt/instinct/media/bin:/usr/bin:/sbin:/bin:/opt/instinct/compat-bin
++ export ANDROID_NDK_HOME=/home/sandbox/tc/sdk/ndk/28.2.13676358
++ ANDROID_NDK_HOME=/home/sandbox/tc/sdk/ndk/28.2.13676358
++ export CARGO_TARGET_DIR=/tmp/xn-ptts/target
++ CARGO_TARGET_DIR=/tmp/xn-ptts/target
++ export JAVA_HOME=/home/sandbox/tc/jdk17 ANDROID_HOME=/home/sandbox/tc/sdk GRADLE_USER_HOME=/home/sandbox/.gradle
++ JAVA_HOME=/home/sandbox/tc/jdk17
++ ANDROID_HOME=/home/sandbox/tc/sdk
++ GRADLE_USER_HOME=/home/sandbox/.gradle
++ export PATH=/home/sandbox/tc/jdk17/bin:/home/sandbox/tc/cargo/bin:/opt/instinct/workspace-bin:/opt/instinct/workspace-bin:/usr/local/go/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/opt/instinct/media/bin:/usr/bin:/sbin:/bin:/opt/instinct/compat-bin
++ PATH=/home/sandbox/tc/jdk17/bin:/home/sandbox/tc/cargo/bin:/opt/instinct/workspace-bin:/opt/instinct/workspace-bin:/usr/local/go/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/opt/instinct/media/bin:/usr/bin:/sbin:/bin:/opt/instinct/compat-bin
++ rm -rf /tmp/clean
++ git clone -q /tmp/phonon-tts-android.bundle /tmp/clean
++ cd /tmp/clean
++ ls
+CLAUDE.md
+CONTRIBUTING.md
+Cargo.lock
+Cargo.toml
+LICENSE-APACHE
+LICENSE-MIT
+Package.swift
+README.md
+android
+apk
+docs
+graphon
+ios
+ptts
+ptts-coreml
+ptts-ffi
+ptts-openai-server
+ptts-pyo3
+ptts-wasm
+ptts-ws-server
+qnn
+rustfmt.toml
+scripts
++ bash android/build.sh
++ tail -5
+   Compiling ptts-ffi v0.8.5 (/tmp/clean/ptts-ffi)
+    Finished `release` profile [optimized] target(s) in 2m 27s
+     Copying libraries to /tmp/clean/android/jniLibs
+9.4M	android/jniLibs/arm64-v8a/libptts_ffi.so
+12M	android/jniLibs/x86_64/libptts_ffi.so
++ cd android
++ ./gradlew --no-daemon :tts-engine:assembleDownloadRelease
++ tail -5
+> Task :tts-engine:createDownloadReleaseApkListingFileRedirect
+> Task :tts-engine:assembleDownloadRelease
+
+BUILD SUCCESSFUL in 1m 11s
+49 actionable tasks: 49 executed
++ ls -la tts-engine/build/outputs/apk/download/release/tts-engine-download-release.apk
+-rw-r--r-- 1 sandbox sandbox 10220842 Dec 14 18:38 tts-engine/build/outputs/apk/download/release/tts-engine-download-release.apk
++ md5sum tts-engine/build/outputs/apk/download/release/tts-engine-download-release.apk
+46d88f70aa540d226c41b5ce5f68c17e  tts-engine/build/outputs/apk/download/release/tts-engine-download-release.apk
++ echo CLEAN_BUILD_DONE
+CLEAN_BUILD_DONE

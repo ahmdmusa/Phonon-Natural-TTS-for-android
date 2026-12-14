@@ -46,3 +46,14 @@ __pycache__/
 
 # android/build.sh output
 android/jniLibs/
+
+# build output
+target/
+android/jniLibs/
+android/tts-engine/build/
+.gradle/
+local.properties
+*.gguf
+*.safetensors
+android/tts-engine/src/embedded/assets/models/*/*
+!android/tts-engine/src/embedded/assets/models/*/.gitkeep
