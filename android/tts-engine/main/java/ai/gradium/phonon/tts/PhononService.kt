@@ -153,7 +153,10 @@ class PhononService : TextToSpeechService() {
                 return
             }
         }
-        val collected = if (key != null) ArrayList<Short>() else null
+        // A plain growing ShortArray, not a list of boxed values: this is audio, and boxing a
+        // quarter of a million samples is how a phone runs out of memory mid-sentence.
+        var collected = if (key != null) ShortArray(4096) else null
+        var collectedSize = 0
         var firstAt = 0L
 
         var spoken = 0
@@ -178,9 +181,16 @@ class PhononService : TextToSpeechService() {
                         val out = if (stretch != null) stretch.process(pcm) else pcm
                         if (volume < 1f) for (i in out.indices) out[i] = out[i] * volume
                         if (firstAt == 0L && out.isNotEmpty()) firstAt = System.currentTimeMillis()
-                        if (collected != null) {
+                        val into = collected
+                        if (into != null) {
+                            if (collectedSize + out.size > into.size) {
+                                var size = into.size
+                                while (size < collectedSize + out.size) size *= 2
+                                collected = into.copyOf(size)
+                            }
+                            val target = collected!!
                             for (v in out) {
-                                collected.add((v.coerceIn(-1f, 1f) * 32767f).roundToInt().toShort())
+                                target[collectedSize++] = (v.coerceIn(-1f, 1f) * 32767f).roundToInt().toShort()
                             }
                         }
                         ok = send(callback, out, max) && ok
@@ -207,8 +217,8 @@ class PhononService : TextToSpeechService() {
                 fail(callback, failure)
                 return
             }
-            if (key != null && collected != null && collected.isNotEmpty()) {
-                ClipCache.put(key, ShortArray(collected.size) { collected[it] })
+            if (key != null && collectedSize > 0) {
+                ClipCache.put(key, collected!!.copyOf(collectedSize))
             }
             callback.done()
             if (firstAt != 0L) Metrics.record(firstAt - started, text.length, false)

@@ -27,8 +27,8 @@ android {
         applicationId = "ai.gradium.phonon.tts"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.8.8"
+        versionCode = 6
+        versionName = "0.8.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Only the phone ABI has a library: JNA ships 32-bit ones too, and an app that installs on
         // a 32-bit phone would crash the moment it loaded Phonon.
