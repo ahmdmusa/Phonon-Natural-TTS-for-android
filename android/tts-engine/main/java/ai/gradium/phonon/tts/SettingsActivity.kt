@@ -18,6 +18,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -42,6 +43,7 @@ class SettingsActivity : ArabicActivity() {
     private lateinit var speedDown: Button
     private lateinit var speedUp: Button
     private lateinit var metricsNote: TextView
+    private lateinit var modeButton: Button
     private lateinit var downloadAll: Button
     private lateinit var downloadNote: TextView
     private lateinit var test: Button
@@ -55,6 +57,7 @@ class SettingsActivity : ArabicActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         rate = Models.prefs(this).getFloat(RATE, 1f)
         val pad = dp(16)
         val column = LinearLayout(this).apply {
@@ -174,6 +177,12 @@ class SettingsActivity : ArabicActivity() {
         }
         column.addView(metricsNote, MATCH_PARENT, WRAP_CONTENT)
         column.addView(button(getString(R.string.metrics_copy)) { copyMetrics() }, MATCH_PARENT, WRAP_CONTENT)
+
+        // Speed or quality, chosen by what the request looks like. One button that cycles the
+        // three values and says the new one out loud: a spinner is harder with a screen reader.
+        modeButton = button(modeLabel()) { cycleMode() }
+        column.addView(modeButton, MATCH_PARENT, WRAP_CONTENT)
+        column.addView(button(getString(R.string.share_log)) { shareLog() }, MATCH_PARENT, WRAP_CONTENT)
 
         // 7. Licence, at the bottom, as the licence requires.
         column.addView(button(getString(R.string.all_settings)) {
@@ -401,6 +410,41 @@ class SettingsActivity : ArabicActivity() {
         speedDown.isEnabled = rate > MIN_RATE
         speedUp.isEnabled = rate < MAX_RATE
         announce(getString(R.string.speed_set, speedText()))
+    }
+
+    private fun mode(): String = Models.prefs(this).getString("mode", "auto") ?: "auto"
+
+    private fun modeLabel(): String = when (mode()) {
+        "fast" -> getString(R.string.mode_fast)
+        "quality" -> getString(R.string.mode_quality)
+        else -> getString(R.string.mode_auto)
+    }
+
+    private fun cycleMode() {
+        val next = when (mode()) {
+            "auto" -> "fast"
+            "fast" -> "quality"
+            else -> "auto"
+        }
+        Models.prefs(this).edit().putString("mode", next).apply()
+        if (next != "fast") ClipCache.clear()
+        modeButton.text = modeLabel()
+        announce(getString(R.string.mode_set, modeLabel()))
+    }
+
+    /** Sends the log off the phone: the only way to see why it died there. */
+    private fun shareLog() {
+        val text = runCatching { CrashLog.file(this).readText() }.getOrElse { "" }
+        if (text.isBlank()) {
+            announce(getString(R.string.share_log_empty))
+            return
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_log_subject))
+            putExtra(Intent.EXTRA_TEXT, text.takeLast(20000))
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.share_log)))
     }
 
     /** Puts the measurements on the clipboard, so they can be pasted into a message. */

@@ -81,4 +81,14 @@
     <string name="metrics_none">No measurements yet. Use a screen reader for a moment, then come back.</string>
     <string name="metrics_copy">Copy the timings</string>
     <string name="metrics_copied">Timings copied.</string>
+    <string name="experiments">Speed experiments (may cause problems)</string>
+    <string name="experiments_on">Speed experiments on.</string>
+    <string name="experiments_off">Speed experiments off.</string>
+    <string name="share_log">Share the log</string>
+    <string name="share_log_empty">The log is empty.</string>
+    <string name="share_log_subject">Phonon engine log</string>
+    <string name="mode_auto">Speed mode: automatic (by what is being read)</string>
+    <string name="mode_fast">Speed mode: always fast</string>
+    <string name="mode_quality">Speed mode: always quality</string>
+    <string name="mode_set">%1$s</string>
 </resources>

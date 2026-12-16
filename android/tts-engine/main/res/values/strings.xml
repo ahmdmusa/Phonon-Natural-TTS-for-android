@@ -81,4 +81,14 @@
     <string name="metrics_none">لا توجد قياسات بعد. شغّل قارئ الشاشة قليلاً ثم عد إلى هنا.</string>
     <string name="metrics_copy">نسخ القياسات</string>
     <string name="metrics_copied">تم نسخ القياسات.</string>
+    <string name="experiments">تجارب السرعة (قد تسبب مشاكل)</string>
+    <string name="experiments_on">تم تشغيل تجارب السرعة.</string>
+    <string name="experiments_off">تم إيقاف تجارب السرعة.</string>
+    <string name="share_log">مشاركة سجل الأعطال</string>
+    <string name="share_log_empty">السجل فارغ.</string>
+    <string name="share_log_subject">سجل محرك Phonon</string>
+    <string name="mode_auto">طريقة السرعة: تلقائي (حسب نوع النص)</string>
+    <string name="mode_fast">طريقة السرعة: سريع دائمًا</string>
+    <string name="mode_quality">طريقة السرعة: جودة دائمًا</string>
+    <string name="mode_set">%1$s</string>
 </resources>

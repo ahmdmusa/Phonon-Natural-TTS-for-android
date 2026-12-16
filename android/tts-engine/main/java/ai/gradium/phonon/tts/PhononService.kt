@@ -34,6 +34,9 @@ class PhononService : TextToSpeechService() {
 
     @Volatile private var busy = false
 
+    /** When the last request arrived, for spotting a screen reader's bursts. */
+    @Volatile private var lastRequestAt = 0L
+
     override fun onIsLanguageAvailable(lang: String?, country: String?, variant: String?): Int {
         val code = Models.code(lang) ?: return TextToSpeech.LANG_NOT_SUPPORTED
         return if (Models.spec(this, code) != null) TextToSpeech.LANG_AVAILABLE else TextToSpeech.LANG_NOT_SUPPORTED
@@ -87,6 +90,7 @@ class PhononService : TextToSpeechService() {
 
     private fun speak(request: SynthesisRequest, callback: SynthesisCallback) {
         val text = request.charSequenceText?.toString().orEmpty()
+        CrashLog.write(this, "request: ${text.length} chars, voice=${request.voiceName}, rate=${request.speechRate}")
         if (callback.start(SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) return
         if (text.isBlank()) {
             callback.done()
@@ -99,6 +103,8 @@ class PhononService : TextToSpeechService() {
         val wanted = (request.speechRate.takeIf { it > 0 } ?: 100) / 100f
         val rate = (wanted * Models.prefs(this).getFloat("rate", 1f)).coerceIn(0.25f, 4f)
         val stretch = if (abs(rate - 1f) > 0.02f) Stretch(rate) else null
+        val prefs = Models.prefs(this)
+        val mode = prefs.getString("mode", MODE_AUTO) ?: MODE_AUTO
         val started = System.currentTimeMillis()
         val max = callback.maxBufferSize
         val volume = Models.prefs(this).getFloat("volume", 1f).coerceIn(0f, 1f)
@@ -113,7 +119,19 @@ class PhononService : TextToSpeechService() {
         }
         // A repeat of a short utterance is served from memory: a screen reader says the same
         // label, heading and error many times, and that should cost nothing.
-        val key = if (text.length <= CACHE_CHARS) "${request.voiceName}|$rate|$text" else null
+        // What the engine can see for itself: how long the text is, and whether requests are
+        // arriving in a burst the way a screen reader fires them. Both say "this is interface
+        // speech" without needing to know which app is asking.
+        val now = System.currentTimeMillis()
+        val burst = lastRequestAt != 0L && now - lastRequestAt < BURST_MS
+        lastRequestAt = now
+        val fast = when (mode) {
+            MODE_FAST -> true
+            MODE_QUALITY -> false
+            else -> text.length <= SHORT_CHARS || burst
+        }
+        CrashLog.write(this, "mode=$mode fast=$fast burst=$burst")
+        val key = if (fast && text.length <= CACHE_CHARS) "${request.voiceName}|$rate|$text" else null
         if (key != null) {
             val cached = ClipCache.get(key)
             if (cached != null) {
@@ -144,7 +162,9 @@ class PhononService : TextToSpeechService() {
             for (run in runs) {
                 if (stopped) break
                 val spec = Models.spec(this, run.lang) ?: continue
+                CrashLog.write(this, "loading ${spec.code}")
                 val model = Models.acquire(this, spec.code)
+                CrashLog.write(this, if (model == null) "load failed for ${spec.code}" else "loaded ${spec.code}")
                 if (model == null) {
                     failure = TextToSpeech.ERROR_NOT_INSTALLED_YET
                     continue
@@ -166,7 +186,12 @@ class PhononService : TextToSpeechService() {
                         ok = send(callback, out, max) && ok
                         ok
                     }
-                    for (chunk in Splitter.chunks(run)) {
+                    // A short run goes to the model in one call: the audio still streams out as
+                    // it is generated, and each extra call costs a fixed start-up that a screen
+                    // reader pays on every label it reads.
+                    val pieces = if (fast && run.text.length <= FAST_CHARS) listOf(run.text)
+                    else Splitter.chunks(run)
+                    for (chunk in pieces) {
                         if (stopped) break
                         model.tts.speak(chunk, emit)
                         spoken++
@@ -187,8 +212,11 @@ class PhononService : TextToSpeechService() {
             }
             callback.done()
             if (firstAt != 0L) Metrics.record(firstAt - started, text.length, false)
-        } catch (e: Exception) {
-            Log.e(TAG, "synthesis failed", e)
+            CrashLog.write(this, "done: first audio ${if (firstAt == 0L) -1 else firstAt - started} ms, ${text.length} chars")
+        } catch (t: Throwable) {
+            Log.e(TAG, "synthesis failed", t)
+            CrashLog.write(this, "synthesis failed: ${t.javaClass.name}: ${t.message}")
+            CrashLog.write(this, t.stackTraceToString().take(2000))
             fail(callback, TextToSpeech.ERROR_SYNTHESIS)
         }
     }
@@ -258,10 +286,28 @@ class PhononService : TextToSpeechService() {
          * utterance instead of on the first. Ten minutes keeps the common case free, and the
          * system reclaims the memory anyway when the app is not in use.
          */
-        const val IDLE_MS = 600_000L
+        const val IDLE_MS = 90_000L
 
         /** Longest text kept in the clip cache. Short strings are what a screen reader repeats. */
         const val CACHE_CHARS = 160
+
+        /**
+         * A run no longer than this is synthesised in one model call instead of in clauses. The
+         * audio streams out during the call, so first audio is not delayed, and the fixed cost of
+         * a call is paid once instead of once per clause.
+         */
+        const val FAST_CHARS = 220
+
+        /** Text this short is interface speech, not prose. */
+        const val SHORT_CHARS = 60
+
+        /** Requests closer together than this are a burst, which is what a screen reader does. */
+        const val BURST_MS = 2500L
+
+        /** Speed modes: pick by what the request looks like, always fast, or always quality. */
+        const val MODE_AUTO = "auto"
+        const val MODE_FAST = "fast"
+        const val MODE_QUALITY = "quality"
 
         /** Floats in [-1, 1] to little-endian 16-bit PCM. */
         fun pcm16(pcm: FloatArray): ByteArray {
